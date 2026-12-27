@@ -17,7 +17,7 @@ findings:
     source: INE, EPA trimestral (tabla 67562)
     caveats: []
     control_sql: >-
-      SELECT age_group_code, MEASURE(employment_rate_pct) FROM workspace.prueba.metric_labour_rates_quarterly
+      SELECT age_group_code, MEASURE(employment_rate_pct) FROM workspace.data_product_employability.metric_labour_rates_quarterly
       WHERE territory_code = 'ES' AND education_level_code = 'ED5-8' AND reference_period_code = '2026-Q3'
       AND age_group_code IN ('Y20T24', 'Y25T29', 'Y30T34') GROUP BY ALL
   - id: H2
@@ -30,7 +30,7 @@ findings:
     source: INE, EPA trimestral (tabla 67576)
     caveats: ["Los tramos de edad del paro no son los del empleo; no se comparan entre sí"]
     control_sql: >-
-      SELECT age_group_code, MEASURE(unemployment_rate_pct) FROM workspace.prueba.metric_labour_rates_quarterly
+      SELECT age_group_code, MEASURE(unemployment_rate_pct) FROM workspace.data_product_employability.metric_labour_rates_quarterly
       WHERE territory_code = 'ES' AND education_level_code = 'ED5-8' AND reference_period_code = '2026-Q3'
       AND age_group_code IN ('Y16T24', 'Y25T54', 'Y55T74') GROUP BY ALL
   - id: H3
@@ -44,7 +44,7 @@ findings:
     source: INE, EPA trimestral (tabla 67562)
     caveats: []
     control_sql: >-
-      SELECT reference_period_code, MEASURE(employment_rate_pct) FROM workspace.prueba.metric_labour_rates_quarterly
+      SELECT reference_period_code, MEASURE(employment_rate_pct) FROM workspace.data_product_employability.metric_labour_rates_quarterly
       WHERE territory_code = 'ES' AND education_level_code = 'ED5-8' AND age_group_code = 'Y25T29' GROUP BY ALL ORDER BY 1
   - id: H4
     analysis: A4
@@ -56,7 +56,7 @@ findings:
     source: INE, EPA trimestral (tabla 67562)
     caveats: ["Diferencia = tasa de empleo de estudios superiores menos la de segunda etapa de secundaria, mismo trimestre y tramo"]
     control_sql: >-
-      SELECT age_group_code, MEASURE(employment_advantage_higher_education_pct) FROM workspace.prueba.metric_labour_rates_quarterly
+      SELECT age_group_code, MEASURE(employment_advantage_higher_education_pct) FROM workspace.data_product_employability.metric_labour_rates_quarterly
       WHERE territory_code = 'ES' AND reference_period_code = '2026-Q3' GROUP BY ALL
   - id: H5
     analysis: A3
@@ -71,7 +71,7 @@ findings:
       - "Personas formadas en el campo: incluye FP y estudios universitarios; 16 años y más"
     control_sql: >-
       SELECT field_of_education_code, MEASURE(employment_rate_pct), MEASURE(unemployment_rate_pct)
-      FROM workspace.prueba.metric_labour_rates_by_field_annual WHERE territory_code = 'ES' AND sex_code = 'T'
+      FROM workspace.data_product_employability.metric_labour_rates_by_field_annual WHERE territory_code = 'ES' AND sex_code = 'T'
       AND reference_period_code = '2025' AND age_group_code = 'Y-GE16' AND field_of_education_code IN ('06', '02') GROUP BY ALL
   - id: H6
     analysis: A6
@@ -84,7 +84,7 @@ findings:
     source: INE, EPA variables de submuestra (tablas 65607 y 65618)
     caveats: ["Negativo: a favor de los hombres", "Empleo calculado"]
     control_sql: >-
-      SELECT field_of_education_code, MEASURE(employment_gap_women_men_pct) FROM workspace.prueba.metric_labour_rates_by_field_annual
+      SELECT field_of_education_code, MEASURE(employment_gap_women_men_pct) FROM workspace.data_product_employability.metric_labour_rates_by_field_annual
       WHERE territory_code = 'ES' AND reference_period_code = '2025' AND age_group_code = 'Y-GE16'
       AND field_of_education_code IN ('06', '08', '02', '03') GROUP BY ALL
   - id: H7
@@ -101,7 +101,7 @@ findings:
       - "2021: ruptura de serie (marca b), en España y en la UE"
       - "Vista paralela a la EPA; no se compara directamente con ella"
     control_sql: >-
-      SELECT reference_period_code, MEASURE(employment_gap_spain_eu_pct) FROM workspace.prueba.metric_recent_graduates_employment_annual
+      SELECT reference_period_code, MEASURE(employment_gap_spain_eu_pct) FROM workspace.data_product_employability.metric_recent_graduates_employment_annual
       WHERE education_level_code = 'ED5-8' AND years_since_graduation_code = 'Y1-3' AND reference_period_code IN ('2021', '2025') GROUP BY ALL
   - id: H8
     analysis: A5
@@ -113,7 +113,7 @@ findings:
     source: Eurostat, edat_lfse_24
     caveats: ["España 2025: la definición difiere (marca d de Eurostat)"]
     control_sql: >-
-      SELECT MEASURE(employment_gap_spain_eu_pct) FROM workspace.prueba.metric_recent_graduates_employment_annual
+      SELECT MEASURE(employment_gap_spain_eu_pct) FROM workspace.data_product_employability.metric_recent_graduates_employment_annual
       WHERE education_level_code = 'ED3_4' AND years_since_graduation_code = 'Y1-3' AND reference_period_code = '2025'
 # Series behind the charts of the executive deck (2026-12-25). Same control queries as the findings above, all rows.
 chart_series:
@@ -127,14 +127,14 @@ chart_series:
     label: "Tasa de empleo calculada por campo de formación, 16 años o más (2025)"
     values: {"06": 81.72, "08": 76.51, "04": 73.26, "07": 72.58, "05": 72.23, "03": 70.60, "09": 70.46, "10": 67.53, "01": 66.57, "02": 62.54}
     control_sql: >-
-      SELECT field_of_education_code, MEASURE(employment_rate_pct) FROM workspace.prueba.metric_labour_rates_by_field_annual
+      SELECT field_of_education_code, MEASURE(employment_rate_pct) FROM workspace.data_product_employability.metric_labour_rates_by_field_annual
       WHERE territory_code = 'ES' AND sex_code = 'T' AND reference_period_code = '2025' AND age_group_code = 'Y-GE16' GROUP BY ALL
   - id: S3
     for: H6
     label: "Mujeres menos hombres, puntos de empleo, por campo (2025)"
     values: {"06": -5.62, "08": -5.08, "02": -5.04, "10": -4.99, "09": -3.31, "04": -2.53, "05": -1.68, "01": -1.19, "07": 0.50, "03": 3.76}
     control_sql: >-
-      SELECT field_of_education_code, MEASURE(employment_gap_women_men_pct) FROM workspace.prueba.metric_labour_rates_by_field_annual
+      SELECT field_of_education_code, MEASURE(employment_gap_women_men_pct) FROM workspace.data_product_employability.metric_labour_rates_by_field_annual
       WHERE territory_code = 'ES' AND reference_period_code = '2025' AND age_group_code = 'Y-GE16' GROUP BY ALL
   - id: S4
     for: H7
@@ -142,5 +142,5 @@ chart_series:
     values: {"2016": -9.6, "2017": -7.3, "2018": -7.1, "2019": -7.9, "2020": -7.8, "2021": -10.0, "2022": -4.2, "2023": -5.3, "2024": -3.5, "2025": -0.8}
     caveats: ["2021: ruptura de serie", "España 2022 a 2025: la definición difiere"]
     control_sql: >-
-      SELECT reference_period_code, MEASURE(employment_gap_spain_eu_pct) FROM workspace.prueba.metric_recent_graduates_employment_annual
+      SELECT reference_period_code, MEASURE(employment_gap_spain_eu_pct) FROM workspace.data_product_employability.metric_recent_graduates_employment_annual
       WHERE education_level_code = 'ED5-8' AND years_since_graduation_code = 'Y1-3' GROUP BY ALL ORDER BY 1

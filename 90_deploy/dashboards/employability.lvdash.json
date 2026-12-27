@@ -6,7 +6,7 @@
       "queryLines": [
         "SELECT reference_period_code, sex_code, age_group_code, age_group_name,\n",
         "  MEASURE(employment_rate_pct) AS employment_rate_pct, MEASURE(unemployment_rate_pct) AS unemployment_rate_pct\n",
-        "FROM workspace.prueba.metric_labour_rates_quarterly\n",
+        "FROM workspace.data_product_employability.metric_labour_rates_quarterly\n",
         "WHERE territory_code = 'ES' AND education_level_code = 'ED5-8'\n",
         "GROUP BY ALL"
       ]
@@ -21,7 +21,7 @@
         "  MAX(CASE WHEN age_group_code = 'Y16T24' THEN unemployment_rate_pct END) AS unemployment_16_24_pct\n",
         "FROM (SELECT reference_period_code, sex_code, age_group_code,\n",
         "        MEASURE(employment_rate_pct) AS employment_rate_pct, MEASURE(unemployment_rate_pct) AS unemployment_rate_pct\n",
-        "      FROM workspace.prueba.metric_labour_rates_quarterly WHERE territory_code = 'ES' AND education_level_code = 'ED5-8' GROUP BY ALL)\n",
+        "      FROM workspace.data_product_employability.metric_labour_rates_quarterly WHERE territory_code = 'ES' AND education_level_code = 'ED5-8' GROUP BY ALL)\n",
         "GROUP BY reference_period_code, sex_code"
       ]
     },
@@ -32,11 +32,11 @@
         "SELECT * FROM (\n",
         "  SELECT period_start_date, reference_period_code, sex_code, age_group_code, age_group_name, education_level_name,\n",
         "    MEASURE(employment_rate_pct) AS employment_rate_pct\n",
-        "  FROM workspace.prueba.metric_labour_rates_quarterly\n",
+        "  FROM workspace.data_product_employability.metric_labour_rates_quarterly\n",
         "  WHERE territory_code = 'ES' AND education_level_code IN ('ED0', 'ED1-2', 'ED3_4', 'ED5-8')\n",
         "  GROUP BY ALL)\n",
         "WHERE employment_rate_pct IS NOT NULL\n",
-        "  AND period_start_date >= (SELECT add_months(MAX(period_start_date), -33) FROM workspace.prueba.fct_labour_rates_quarterly)"
+        "  AND period_start_date >= (SELECT add_months(MAX(period_start_date), -33) FROM workspace.data_product_employability.fct_labour_rates_quarterly)"
       ]
     },
     {
@@ -46,7 +46,7 @@
         "SELECT * FROM (\n",
         "  SELECT reference_period_code, sex_code, age_group_code, age_group_name,\n",
         "    MEASURE(employment_advantage_higher_education_pct) AS advantage_pts\n",
-        "  FROM workspace.prueba.metric_labour_rates_quarterly\n",
+        "  FROM workspace.data_product_employability.metric_labour_rates_quarterly\n",
         "  WHERE territory_code = 'ES'\n",
         "  GROUP BY ALL)\n",
         "WHERE advantage_pts IS NOT NULL"
@@ -59,7 +59,7 @@
         "SELECT reference_period_code, age_group_code, age_group_name, field_of_education_name,\n",
         "  MEASURE(activity_rate_pct) AS activity_rate_pct, MEASURE(unemployment_rate_pct) AS unemployment_rate_pct,\n",
         "  MEASURE(employment_rate_pct) AS employment_rate_pct\n",
-        "FROM workspace.prueba.metric_labour_rates_by_field_annual\n",
+        "FROM workspace.data_product_employability.metric_labour_rates_by_field_annual\n",
         "WHERE territory_code = 'ES' AND sex_code = 'T' AND field_of_education_code <> 'TOTAL' AND NOT residual_category_flag\n",
         "GROUP BY ALL"
       ]
@@ -71,7 +71,7 @@
         "SELECT reference_period_code, age_group_code, age_group_name, field_of_education_code, field_of_education_name,\n",
         "  MEASURE(activity_rate_pct) AS activity_rate_pct, MEASURE(unemployment_rate_pct) AS unemployment_rate_pct,\n",
         "  MEASURE(employment_rate_pct) AS employment_rate_pct\n",
-        "FROM workspace.prueba.metric_labour_rates_by_field_annual\n",
+        "FROM workspace.data_product_employability.metric_labour_rates_by_field_annual\n",
         "WHERE territory_code = 'ES' AND sex_code = 'T' AND residual_category_flag\n",
         "GROUP BY ALL"
       ]
@@ -83,7 +83,7 @@
         "SELECT reference_period_code, age_group_code, age_group_name, field_of_education_name,\n",
         "  CASE sex_code WHEN 'F' THEN 'Mujeres' ELSE 'Hombres' END AS sex_name,\n",
         "  MEASURE(employment_rate_pct) AS employment_rate_pct\n",
-        "FROM workspace.prueba.metric_labour_rates_by_field_annual\n",
+        "FROM workspace.data_product_employability.metric_labour_rates_by_field_annual\n",
         "WHERE territory_code = 'ES' AND sex_code IN ('F', 'M') AND field_of_education_code <> 'TOTAL' AND NOT residual_category_flag\n",
         "GROUP BY ALL"
       ]
@@ -95,7 +95,7 @@
         "SELECT reference_period_code, education_level_code, education_level_name, years_since_graduation_code,\n",
         "  concat(territory_name, ' · ', CASE years_since_graduation_code WHEN 'Y1-3' THEN '1 a 3 años' WHEN 'Y_LE3' THEN 'hasta 3 años' WHEN 'Y_GT3' THEN 'más de 3 años' WHEN 'Y_LE5' THEN 'hasta 5 años' WHEN 'Y_GT5' THEN 'más de 5 años' ELSE 'todos los tramos' END) AS series_name,\n",
         "  MEASURE(employment_rate_pct) AS employment_rate_pct\n",
-        "FROM workspace.prueba.metric_recent_graduates_employment_annual\n",
+        "FROM workspace.data_product_employability.metric_recent_graduates_employment_annual\n",
         "WHERE territory_code IN ('ES', 'EU27_2020') AND reference_period_code >= '2016'\n",
         "  AND education_level_code IN ('ED0-2', 'ED3_4', 'ED5-8', 'TOTAL')\n",
         "GROUP BY ALL"
@@ -108,8 +108,8 @@
         "SELECT education_level_name, years_since_graduation_code,\n",
         "  concat('España menos UE-27 · ', CASE years_since_graduation_code WHEN 'Y1-3' THEN '1 a 3 años' WHEN 'Y_LE3' THEN 'hasta 3 años' WHEN 'Y_GT3' THEN 'más de 3 años' WHEN 'Y_LE5' THEN 'hasta 5 años' WHEN 'Y_GT5' THEN 'más de 5 años' ELSE 'todos los tramos' END) AS series_name,\n",
         "  MEASURE(employment_gap_spain_eu_pct) AS gap_pts\n",
-        "FROM workspace.prueba.metric_recent_graduates_employment_annual\n",
-        "WHERE reference_period_code = (SELECT MAX(year_code) FROM workspace.prueba.fct_recent_graduates_employment_annual)\n",
+        "FROM workspace.data_product_employability.metric_recent_graduates_employment_annual\n",
+        "WHERE reference_period_code = (SELECT MAX(year_code) FROM workspace.data_product_employability.fct_recent_graduates_employment_annual)\n",
         "  AND education_level_code IN ('ED0-2', 'ED3_4', 'ED5-8', 'TOTAL')\n",
         "GROUP BY ALL"
       ]

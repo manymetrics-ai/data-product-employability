@@ -6,9 +6,9 @@ description: >-
   Questions in Spanish about the employment of people with higher education in Spain and in the EU-27,
   from public aggregated statistics (INE and Eurostat). Not an official statistic.
 objects:   # metric views only: an agent with metric views does not accept other tables at the same time
-  - workspace.prueba.metric_labour_rates_quarterly
-  - workspace.prueba.metric_labour_rates_by_field_annual
-  - workspace.prueba.metric_recent_graduates_employment_annual
+  - workspace.data_product_employability.metric_labour_rates_quarterly
+  - workspace.data_product_employability.metric_labour_rates_by_field_annual
+  - workspace.data_product_employability.metric_recent_graduates_employment_annual
 instructions_es:
   - Responde en español. Cada cifra va con su periodo, su fuente (EPA o Eurostat) y su frecuencia.
   - No sumes ni promedies tasas ni diferencias de grupos distintos (tramos, niveles, sexos, campos o tramos de años desde la titulación); tampoco calcules promedios entre campos. Si una tasa sale vacía, explica que hay que elegir un tramo de edad, un nivel, un sexo o un tramo de años desde la titulación, y pregunta cuál.

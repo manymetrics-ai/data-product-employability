@@ -15,3 +15,9 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml jsonschema
       - run: python 90_deploy/ci/validate.py
+      - uses: actions/checkout@v4
+        with:
+          repository: manymetrics-ai/manymetrics-standards
+          ref: 8f6d788a7a0c91901d1eef2719dcb498dd20a7d3   # standards.lock.yaml, v1.0.0
+          path: _standards
+      - run: python _standards/ci/check_pinned.py --standards _standards --product .

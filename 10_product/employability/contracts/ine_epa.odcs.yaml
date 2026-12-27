@@ -20,7 +20,7 @@ servers:
   type: databricks
   host: https://dbc-603e49c2-97a5.cloud.databricks.com
   catalog: workspace
-  schema: prueba
+  schema: data_product_employability
 schema:
 - name: bronze_ine_series_values
   physicalName: bronze_ine_series_values

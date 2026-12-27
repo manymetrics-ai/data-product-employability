@@ -111,7 +111,7 @@ targets:
     mode: development
     default: true
     variables:
-      # Test objects created in story DF-9. Final names are set before production.
+      # One schema per data product or pilot (owner's decision, 2026-12-27): no shared schemas.
       catalog: workspace
-      schema: prueba
-      landing_volume: llegada
+      schema: data_product_employability
+      landing_volume: landing

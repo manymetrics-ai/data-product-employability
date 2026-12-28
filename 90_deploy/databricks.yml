@@ -92,6 +92,7 @@ resources:
       catalog: ${var.catalog}
       schema: ${var.schema}
       serverless: true
+      development: true   # set explicitly since the target no longer uses development mode
       root_path: ../10_product/employability/pipelines
       libraries:
         - file:
@@ -108,10 +109,9 @@ resources:
 
 targets:
   dev:
-    mode: development
+    # No "mode: development": it adds the "[dev user]" prefix to every resource name, which the owner
+    # does not want (decision 28/12/2026). Only the owner deploys, so the prefix is not needed.
     default: true
-    presets:
-      name_prefix: ""   # owner decision 28/12/2026: no "[dev user]" prefix in resource names
     variables:
       # One schema per data product or pilot (owner's decision, 2026-12-27): no shared schemas.
       catalog: workspace

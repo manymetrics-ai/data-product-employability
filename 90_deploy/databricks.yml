@@ -25,7 +25,7 @@ variables:
 resources:
   dashboards:
     employability:
-      display_name: "Graduate employability (EPA and Eurostat)"
+      display_name: "01. data product - employability - foundation"
       file_path: ./dashboards/employability.lvdash.json
       warehouse_id: ${var.warehouse_id}
       embed_credentials: false   # each viewer uses their own permissions; shared only inside the account
@@ -110,6 +110,8 @@ targets:
   dev:
     mode: development
     default: true
+    presets:
+      name_prefix: ""   # owner decision 28/12/2026: no "[dev user]" prefix in resource names
     variables:
       # One schema per data product or pilot (owner's decision, 2026-12-27): no shared schemas.
       catalog: workspace

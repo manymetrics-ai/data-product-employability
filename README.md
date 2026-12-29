@@ -87,6 +87,80 @@ flowchart LR
   BUN --> JOB
 ```
 
+## Data model
+
+Conceptual model: the business entities and how they relate.
+
+```mermaid
+erDiagram
+  TERRITORY ||--o{ LABOUR_RATE_QUARTER : "where"
+  EDUCATION_LEVEL ||--o{ LABOUR_RATE_QUARTER : "for which level"
+  TERRITORY ||--o{ LABOUR_RATE_BY_FIELD_YEAR : "where"
+  FIELD_OF_EDUCATION ||--o{ LABOUR_RATE_BY_FIELD_YEAR : "for which field"
+  TERRITORY ||--o{ RECENT_GRADUATES_EMPLOYMENT_YEAR : "where"
+  EDUCATION_LEVEL ||--o{ RECENT_GRADUATES_EMPLOYMENT_YEAR : "for which level"
+  POPULATION_GROUP ||--o{ LABOUR_RATE_QUARTER : "sex and age group"
+  POPULATION_GROUP ||--o{ LABOUR_RATE_BY_FIELD_YEAR : "sex and age group"
+  POPULATION_GROUP ||--o{ RECENT_GRADUATES_EMPLOYMENT_YEAR : "sex, age and years since graduation"
+```
+
+Logical model: Gold tables in `data_product_employability`, with keys and main columns. Every fact also carries its lineage columns (frequency, target population, employment concept, value origin, derivation formula, cell status, citation and licence). The full list is in the output contract `10_product/employability/contracts/output_gold.odcs.yaml`, version 1.0.0, which the insurance product reads through its input port.
+
+```mermaid
+erDiagram
+  dim_territory ||--o{ fct_labour_rates_quarterly : "territory_code"
+  dim_education_level ||--o{ fct_labour_rates_quarterly : "education_level_code"
+  dim_territory ||--o{ fct_labour_rates_by_field_annual : "territory_code"
+  dim_field_of_education ||--o{ fct_labour_rates_by_field_annual : "field_of_education_code"
+  dim_territory ||--o{ fct_recent_graduates_employment_annual : "territory_code"
+  dim_education_level ||--o{ fct_recent_graduates_employment_annual : "education_level_code"
+  dim_territory {
+    string territory_code PK "Eurostat code"
+    string territory_name
+    string territory_es_name
+    string ine_territory_code
+  }
+  dim_education_level {
+    string education_level_code PK "ISCED 2011"
+    string education_level_name
+    string education_level_es_name
+    string parent_education_level_code
+  }
+  dim_field_of_education {
+    string field_of_education_code PK "ISCED-F 2013"
+    string field_of_education_name
+    string field_of_education_es_name
+  }
+  fct_labour_rates_quarterly {
+    string indicator_code PK
+    date period_start_date PK
+    string territory_code PK,FK
+    string sex_code PK
+    string age_group_code PK
+    string education_level_code PK,FK
+    number rate_pct "INE EPA"
+  }
+  fct_labour_rates_by_field_annual {
+    string year_code PK
+    string territory_code PK,FK
+    string sex_code PK
+    string age_group_code PK
+    string field_of_education_code PK,FK
+    number activity_rate_pct "INE EPA"
+    number unemployment_rate_pct "INE EPA"
+    number employment_rate_pct "derived"
+  }
+  fct_recent_graduates_employment_annual {
+    string year_code PK
+    string territory_code PK,FK
+    string sex_code PK
+    string age_group_code PK
+    string education_level_code PK,FK
+    string years_since_graduation_code PK
+    number employment_rate_pct "Eurostat edat_lfse_24"
+  }
+```
+
 ## Report
 
 [Graduate employability in Spain, December 2026 (PDF, in Spanish)](10_product/employability/report/employability_report_2026.pdf). Every figure comes from the metric views above.

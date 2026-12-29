@@ -1,7 +1,7 @@
 # Genie Agent of employability (story 14). Approved by the owner on 2026-12-24.
 # Created in Databricks through Genie One on 2026-12-24 (space id 01f1ffc3bc7f1f86a80e407cc07368cd, dev workspace);
 # this file is the definition of record. Instructions 2, 6 and 7 tightened after the first tests (2026-12-24). Warehouse: Serverless Starter Warehouse.
-name: Graduate employability (EPA and Eurostat)
+name: 01. data product - employability - epa and eurostat  # renamed 2026-12-29 by the owner's naming rule
 description: >-
   Questions in Spanish about the employment of people with higher education in Spain and in the EU-27,
   from public aggregated statistics (INE and Eurostat). Not an official statistic.

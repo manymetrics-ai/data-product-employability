@@ -4,7 +4,7 @@ apiVersion: v3.2.0
 kind: DataContract
 id: employability_output
 name: Graduate employability (Gold)
-version: 1.0.0
+version: 1.1.0
 status: draft
 domain: labour_market
 description:
@@ -1173,6 +1173,151 @@ schema:
     query: SELECT COUNT(*) FROM (SELECT year_code, territory_code, sex_code, age_group_code, education_level_code, years_since_graduation_code
       FROM ${table} GROUP BY ALL HAVING COUNT(*) > 1)
     mustBe: 0
+- name: fct_recent_graduates_vs_ai_use_annual
+  physicalName: fct_recent_graduates_vs_ai_use_annual
+  physicalType: table
+  businessName: Recent graduates employment next to enterprises using AI
+  description: 'Employment rate of recent graduates (Eurostat edat_lfse_24: tertiary education ED5-8, 20 to 34 years, 1 to
+    3 years since graduation, both sexes) next to the share of enterprises with 10 or more employees that use AI (Eurostat,
+    read from the AI Market data product through its contract ai_market_output_gold 1.0.0), Spain and EU-27. Both halves are
+    Eurostat. Side by side, never cause and effect. Added in version 1.1.0 (01/01/2027); nothing else in this contract changed.'
+  dataGranularityDescription: One row per year and territory, from the first year with an AI figure (2021)
+  properties:
+  - name: year_code
+    logicalType: string
+    physicalType: string
+    description: Year
+    required: true
+    primaryKey: true
+    customProperties:
+    - property: glossaryTerm
+      value: reference_period
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#reference_period
+  - name: territory_code
+    logicalType: string
+    physicalType: string
+    description: ES Spain, EU27_2020 European Union
+    required: true
+    primaryKey: true
+    customProperties:
+    - property: glossaryTerm
+      value: territory
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#territory
+  - name: recent_graduates_employment_pct
+    logicalType: number
+    physicalType: double
+    description: Employment rate of recent graduates (ED5-8, Y20-34, Y1-3), percent
+    customProperties:
+    - property: glossaryTerm
+      value: recent_graduate
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#recent_graduate
+  - name: graduates_cell_status_code
+    logicalType: string
+    physicalType: string
+    description: Status of the graduates figure (break_in_series, definition_differs, ok)
+    customProperties:
+    - property: glossaryTerm
+      value: cell_status
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#cell_status
+  - name: graduates_source_flag_code
+    logicalType: string
+    physicalType: string
+    description: Eurostat flag of the graduates figure as published
+    customProperties:
+    - property: glossaryTerm
+      value: cell_status
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#cell_status
+  - name: enterprises_ai_use_pct
+    logicalType: number
+    physicalType: double
+    description: Enterprises with 10 or more employees using at least one AI technology, percent (Eurostat E_AI_TANY); empty
+      when Eurostat did not publish it (2022)
+    customProperties:
+    - property: glossaryTerm
+      value: indicator
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#indicator
+  - name: ai_published_flag
+    logicalType: boolean
+    physicalType: boolean
+    description: Eurostat published the AI figure for that year
+    required: true
+    customProperties:
+    - property: glossaryTerm
+      value: indicator
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#indicator
+  - name: ai_low_reliability_flag
+    logicalType: boolean
+    physicalType: boolean
+    description: Eurostat flags the AI figure of Spain as low reliability
+    required: true
+    customProperties:
+    - property: glossaryTerm
+      value: cell_status
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#cell_status
+  - name: citation_name
+    logicalType: string
+    physicalType: string
+    description: How the sources must be cited
+    required: true
+    customProperties:
+    - property: glossaryTerm
+      value: citation
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#citation
+  - name: licence_name
+    logicalType: string
+    physicalType: string
+    description: Licence of the sources
+    required: true
+    customProperties:
+    - property: glossaryTerm
+      value: licence
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#licence
+  - name: derivation_formula_name
+    logicalType: string
+    physicalType: string
+    description: Origin of each half and the contract version read
+    required: true
+    customProperties:
+    - property: glossaryTerm
+      value: derivation_formula
+    authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://github.com/manymetrics-ai/data-product/blob/main/01_glossary/terms.yaml#derivation_formula
+  quality:
+  - name: rates_between_0_and_100
+    description: Both rates are between 0 and 100
+    dimension: accuracy
+    type: custom
+    engine: databricks-lakeflow-expectations
+    severity: error
+    businessImpact: operational
+    implementation: (recent_graduates_employment_pct IS NULL OR recent_graduates_employment_pct BETWEEN 0 AND 100) AND (enterprises_ai_use_pct
+      IS NULL OR enterprises_ai_use_pct BETWEEN 0 AND 100)
+  - name: side_by_side_only
+    description: The two rates measure different populations (people and enterprises). They are shown side by side; no ratio,
+      difference or correlation between them is published.
+    dimension: consistency
+    type: text
 slaProperties:
 - property: frequency
   value: 1

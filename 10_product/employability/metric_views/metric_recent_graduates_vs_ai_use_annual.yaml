@@ -1,0 +1,51 @@
+# Metric view over fct_recent_graduates_vs_ai_use_annual (integration with AI Market, approved 01/01/2027).
+version: 1.1
+comment: >-
+  Employment rate of recent graduates (Eurostat, tertiary education, 20 to 34 years, 1 to 3 years since graduation) next to
+  the share of enterprises with 10 or more employees that use AI (Eurostat, read from the AI Market data product), Spain
+  and EU-27, by year. Two different populations shown side by side: never compute a ratio or suggest cause and effect.
+  2021 has a break in series; tell the graduates story from 2022. Eurostat did not publish the AI indicator in 2022.
+  Source: Eurostat.
+source: ${catalog}.${schema}.fct_recent_graduates_vs_ai_use_annual
+joins:
+  - name: territory
+    source: ${catalog}.${schema}.dim_territory
+    'on': source.territory_code = territory.territory_code
+dimensions:
+  - name: year_code
+    expr: source.year_code
+    synonyms: [año]
+  - name: territory_code
+    expr: source.territory_code
+    comment: ES Spain, EU27_2020 European Union
+    synonyms: [territorio, país]
+  - name: territory_name
+    expr: territory.territory_es_name
+  - name: graduates_cell_status_code
+    expr: graduates_cell_status_code
+    comment: break_in_series and definition_differs come from Eurostat flags
+  - name: ai_published_flag
+    expr: ai_published_flag
+  - name: citation_name
+    expr: citation_name
+measures:
+  - name: recent_graduates_employment_pct
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(source.recent_graduates_employment_pct) END
+    comment: Employment rate of recent graduates in percent; NULL unless the query fixes one year and one territory
+    synonyms: [empleo de recién titulados, tasa de empleo de titulados recientes]
+  - name: enterprises_ai_use_pct
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(source.enterprises_ai_use_pct) END
+    comment: Enterprises with 10 or more employees using AI, percent; NULL unless one year and one territory
+    synonyms: [empresas que usan IA, uso de inteligencia artificial]
+  - name: graduates_gap_spain_eu_pct
+    expr: ROUND(CASE WHEN COUNT(1) FILTER (WHERE source.territory_code = 'ES') = 1 AND COUNT(1) FILTER (WHERE source.territory_code = 'EU27_2020') = 1
+      THEN MAX(source.recent_graduates_employment_pct) FILTER (WHERE source.territory_code = 'ES') - MAX(source.recent_graduates_employment_pct) FILTER (WHERE source.territory_code = 'EU27_2020') END, 2)
+    comment: Percentage points of Spain minus EU-27 in recent graduates employment, same year
+    synonyms: [diferencia de empleo España UE]
+  - name: ai_use_gap_spain_eu_pct
+    expr: ROUND(CASE WHEN COUNT(1) FILTER (WHERE source.territory_code = 'ES') = 1 AND COUNT(1) FILTER (WHERE source.territory_code = 'EU27_2020') = 1
+      THEN MAX(source.enterprises_ai_use_pct) FILTER (WHERE source.territory_code = 'ES') - MAX(source.enterprises_ai_use_pct) FILTER (WHERE source.territory_code = 'EU27_2020') END, 2)
+    comment: Percentage points of Spain minus EU-27 in enterprises using AI, same year
+    synonyms: [diferencia de uso de IA España UE]
+  - name: row_cnt
+    expr: COUNT(1)

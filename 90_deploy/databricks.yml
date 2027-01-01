@@ -32,7 +32,7 @@ resources:
   jobs:
     employability_ingest:
       name: employability_ingest
-      description: Downloads the public sources of employability, refreshes the pipeline, creates the metric views and cleans superseded downloads.
+      description: Downloads the public sources of employability, refreshes the pipeline, builds the contrast with AI Market (read through its contract), creates the metric views and cleans superseded downloads.
       tasks:
         - task_key: ingest_sources
           environment_key: default
@@ -48,9 +48,23 @@ resources:
             - task_key: ingest_sources
           pipeline_task:
             pipeline_id: ${resources.pipelines.employability_bronze.id}
+        - task_key: build_recent_graduates_vs_ai_use
+          depends_on:
+            - task_key: refresh_bronze
+          environment_key: default
+          spark_python_task:
+            python_file: ../10_product/employability/cross_domain/build_recent_graduates_vs_ai_use.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --ai-market-schema
+              - data_product_ai_market
         - task_key: create_metric_views
           depends_on:
             - task_key: refresh_bronze
+            - task_key: build_recent_graduates_vs_ai_use
           environment_key: default
           spark_python_task:
             python_file: ../10_product/employability/metric_views/create_metric_views.py

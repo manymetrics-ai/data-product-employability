@@ -1,0 +1,45 @@
+# Consumer-side copy of the part of the AI Market output contract this product reads (input port ai_market_gold).
+# The producer's full contract is contracts/output_gold.odcs.yaml in manymetrics-ai/data-product-ai-market.
+# If the producer raises the major version, this product adopts it by updating this file and the input port.
+apiVersion: v3.2.0
+kind: DataContract
+id: ai_market_output_gold
+name: AI Market, Gold (consumed part)
+version: 1.0.0
+status: active
+domain: ai_adoption
+description:
+  purpose: Share of enterprises with 10 or more employees that use AI, Spain and EU-27, by year (Eurostat), to show next
+    to the employment of recent graduates.
+  usage: Read-only through the Gold table of data_product_ai_market. Only the total of enterprises with 10 or more
+    employees (breakdown size GE10) is used.
+  limitations: Eurostat did not publish the AI indicator in 2022. Shown side by side with graduates employment, never as
+    cause and effect.
+tags:
+- input
+- ai_market
+servers:
+- server: dev
+  type: databricks
+  host: https://dbc-603e49c2-97a5.cloud.databricks.com
+  catalog: workspace
+  schema: data_product_ai_market
+schema:
+- name: fct_ai_use_spain_vs_eu27
+  physicalName: fct_ai_use_spain_vs_eu27
+  physicalType: table
+  businessName: Spain against the EU27 in AI use (C9)
+  description: Eurostat published figures, every published year, by size band and by sector.
+  dataGranularityDescription: One row per breakdown, code and year
+  properties:
+  - {name: breakdown_type_code, logicalType: string, physicalType: string, description: size or sector, required: true}
+  - {name: breakdown_code, logicalType: string, physicalType: string, description: Size band or NACE aggregate (GE10 is the total of 10 or more employees), required: true}
+  - {name: year_code, logicalType: string, physicalType: string, description: Reference year, required: true}
+  - {name: es_ai_use_pct, logicalType: number, physicalType: double, description: 'Spain, % of enterprises using any AI technology'}
+  - {name: eu27_ai_use_pct, logicalType: number, physicalType: double, description: 'EU27, % of enterprises using any AI technology'}
+  - {name: low_reliability_flag, logicalType: boolean, physicalType: boolean, description: Eurostat flags the Spanish cell as low reliability, required: true}
+customProperties:
+- property: layer
+  value: input
+- property: producerRepository
+  value: https://github.com/manymetrics-ai/data-product-ai-market

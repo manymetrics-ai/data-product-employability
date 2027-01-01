@@ -39,11 +39,14 @@ inputPorts:
   - name: eurostat_edat_lfse_24
     version: 1.0.0
     contractId: employability_source_eurostat_edat_lfse_24
+  - name: ai_market_gold
+    version: 1.0.0
+    contractId: ai_market_output_gold
 outputPorts:
   - name: gold
     description: Gold dimensions and facts
     type: tables
-    version: 1.0.0
+    version: 1.1.0
     contractId: employability_output
 team:
   name: manymetrics.ai

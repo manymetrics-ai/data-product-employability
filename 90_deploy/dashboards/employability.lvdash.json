@@ -113,6 +113,27 @@
         "  AND education_level_code IN ('ED0-2', 'ED3_4', 'ED5-8', 'TOTAL')\n",
         "GROUP BY ALL"
       ]
+    },
+    {
+      "name": "ds_ai_side",
+      "displayName": "Eurostat, recién titulados y empresas que usan IA, España y UE-27",
+      "queryLines": [
+        "SELECT year_code, territory_name,\n",
+        "  MEASURE(enterprises_ai_use_pct) AS enterprises_ai_use_pct,\n",
+        "  MEASURE(recent_graduates_employment_pct) AS recent_graduates_employment_pct\n",
+        "FROM workspace.data_product_employability.metric_recent_graduates_vs_ai_use_annual\n",
+        "GROUP BY ALL"
+      ]
+    },
+    {
+      "name": "ds_ai_gap",
+      "displayName": "Eurostat, diferencia España menos UE-27 en empleo de recién titulados, desde 2022",
+      "queryLines": [
+        "SELECT year_code, MEASURE(graduates_gap_spain_eu_pct) AS gap_pts\n",
+        "FROM workspace.data_product_employability.metric_recent_graduates_vs_ai_use_annual\n",
+        "WHERE year_code >= '2022'\n",
+        "GROUP BY ALL"
+      ]
     }
   ],
   "pages": [
@@ -1929,6 +1950,287 @@
         }
       ],
       "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "name": "p5",
+      "displayName": "5. Recién titulados y uso de IA",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "t51",
+            "textbox_spec": "# El uso de IA en las empresas españolas ya está a la par con Europa, y los recién titulados casi han cerrado la distancia en empleo\nEurostat · Anual · España y UE-27 · Dos poblaciones distintas (empresas y personas) que se muestran juntas, nunca como causa y efecto"
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "w52",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ai_side",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "year_code",
+                      "expression": "`year_code`"
+                    },
+                    {
+                      "name": "enterprises_ai_use_pct",
+                      "expression": "`enterprises_ai_use_pct`"
+                    },
+                    {
+                      "name": "territory_name",
+                      "expression": "`territory_name`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "year_code",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Año",
+                  "axis": {
+                    "title": "Año"
+                  }
+                },
+                "y": {
+                  "fieldName": "enterprises_ai_use_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "%",
+                  "axis": {
+                    "title": "%"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                },
+                "color": {
+                  "fieldName": "territory_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": ""
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Empresas de 10 o más empleados que usan IA (%)",
+                "showDescription": true,
+                "description": "Eurostat (isoc_eb_ai, isoc_eb_ain2), leído del producto de datos AI Market. 2022 sin dato: Eurostat no lo publicó"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "w53",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ai_side",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "year_code",
+                      "expression": "`year_code`"
+                    },
+                    {
+                      "name": "recent_graduates_employment_pct",
+                      "expression": "`recent_graduates_employment_pct`"
+                    },
+                    {
+                      "name": "territory_name",
+                      "expression": "`territory_name`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "year_code",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Año",
+                  "axis": {
+                    "title": "Año"
+                  }
+                },
+                "y": {
+                  "fieldName": "recent_graduates_employment_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "%",
+                  "axis": {
+                    "title": "%"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                },
+                "color": {
+                  "fieldName": "territory_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": ""
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tasa de empleo de recién titulados (%)",
+                "showDescription": true,
+                "description": "Eurostat (edat_lfse_24). Estudios superiores, 20 a 34 años, terminaron hace 1 a 3 años"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "w54",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ai_gap",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "year_code",
+                      "expression": "`year_code`"
+                    },
+                    {
+                      "name": "gap_pts",
+                      "expression": "`gap_pts`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "year_code",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Año",
+                  "axis": {
+                    "title": "Año"
+                  }
+                },
+                "y": {
+                  "fieldName": "gap_pts",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Puntos",
+                  "axis": {
+                    "title": "Puntos"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Empleo de recién titulados: España menos UE-27 (puntos)",
+                "showDescription": true,
+                "description": "Desde 2022: 2021 tiene ruptura de serie"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "t55",
+            "textbox_spec": "**Qué significa para la Fundación.** Las empresas españolas ya usan IA tanto como las europeas (20,27 % frente a 19,95 % en 2025), y casi la han triplicado desde 2021. Los recién titulados españoles han pasado de estar 4,2 puntos por debajo de Europa en empleo (2022) a 0,8 puntos (2025). La pregunta para el programa de empleabilidad es cómo prepara a los titulados para un mercado en el que la IA ya es habitual.\n\n**Cómo leer las cifras.** Empresas y personas son poblaciones distintas: no se calcula ningún cociente entre ellas. 2021 tiene ruptura de serie en las dos zonas. En España, Eurostat marca todos los años del empleo de titulados como «definición distinta»."
+          },
+          "position": {
+            "x": 3,
+            "y": 8,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "t56",
+            "textbox_spec": "Fuente: Eurostat (edat_lfse_24; isoc_eb_ai, isoc_eb_ain2). Estadísticas públicas agregadas; no es una estadística oficial. Prototipo de manymetrics.ai."
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 6,
+            "height": 1
+          }
+        }
+      ]
     }
   ],
   "uiSettings": {

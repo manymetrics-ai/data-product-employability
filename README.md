@@ -1,8 +1,8 @@
-# data-product
+# data-product-employability
 
 [Versión en español](README_ES.md)
 
-Open data products built on Databricks Free Edition, with data contracts, quality gates before bronze, governance as code and metric views.
+Open data products built on Databricks Free Edition, with data contracts, quality gates before Bronze, governance as code and metric views.
 
 > **Prototype.** This repository is a public prototype by manymetrics.ai. It uses only public, aggregated statistics. It is not an official statistic and it is not affiliated with any of the data publishers listed below.
 
@@ -10,7 +10,7 @@ Open data products built on Databricks Free Edition, with data contracts, qualit
 
 | Folder | Product | Question it answers | Status |
 |---|---|---|---|
-| `10_product/employability` | Graduate employability | How do people with higher education fare in the labour market in Spain, by education level and field, and how does Spain compare with the EU? | In progress (first wave) |
+| `10_product/employability` | Graduate employability | How do people with higher education fare in the labour market in Spain, by education level and field, and how does Spain compare with the EU? | Built (first release, January 2027) |
 
 ## Data sources
 
@@ -21,6 +21,7 @@ Every figure is shown next to its reference period.
 | INE, Labour Force Survey (EPA), quarterly tables 67562 and 67576 | Current data | INE API | CC BY 4.0. "Source: INE" |
 | INE, EPA sub-sample variables, tables 65607 and 65618 | Detail by field of education | INE API | CC BY 4.0. "Source: INE" |
 | Eurostat, `edat_lfse_24` | EU comparison | Eurostat API | Reuse allowed with acknowledgement. "Source: Eurostat" |
+| Eurostat, `isoc_eb_ai` and `isoc_eb_ain2` | Contrast: enterprises using AI, Spain and EU-27 | Output contract of the AI Market data product | Reuse allowed with acknowledgement. "Source: Eurostat" |
 | Ministry of Science, Innovation and Universities, SIIU graduate Social Security affiliation | Complement, by degree | Download address (PC-Axis) | Reuse allowed citing "Origen de los datos: Ministerio de Ciencia, Innovación y Universidades" |
 
 SIIU follows each graduating cohort for four years, so it always lags. It is always labelled with its cohort (currently 2019-2020, followed until 2024) and never shown as current data.
@@ -28,7 +29,7 @@ SIIU follows each graduating cohort for four years, so it always lags. It is alw
 ## How it is built
 
 1. A scheduled job in Databricks calls the public APIs and stores the raw response in a landing Volume.
-2. A pipeline reads the Volume and applies the source contract as expectations. Rows that fail go to quarantine with the reason; rows that pass go to bronze.
+2. A pipeline reads the Volume and applies the source contract as expectations. Rows that fail go to quarantine with the reason; rows that pass go to Bronze.
 3. Silver cleans and normalises. Gold is a star schema.
 4. Metric views define each figure once. They feed an AI/BI dashboard and a Genie space.
 5. Every pull request runs the checks in `90_deploy/ci`: naming convention, glossary, data contracts and the ten dimensions of each product card.
@@ -104,7 +105,7 @@ erDiagram
   POPULATION_GROUP ||--o{ RECENT_GRADUATES_EMPLOYMENT_YEAR : "sex, age and years since graduation"
 ```
 
-Logical model: Gold tables in `data_product_employability`, with keys and main columns. Every fact also carries its lineage columns (frequency, target population, employment concept, value origin, derivation formula, cell status, citation and licence). The full list is in the output contract `10_product/employability/contracts/output_gold.odcs.yaml`, version 1.0.0, which the insurance product reads through its input port.
+Logical model: Gold tables in `data_product_employability`, with keys and main columns. Every fact also carries its lineage columns (frequency, target population, employment concept, value origin, derivation formula, cell status, citation and licence). The full list is in the output contract `10_product/employability/contracts/output_gold.odcs.yaml`, version 1.1.0, which the insurance product reads through its input port.
 
 ```mermaid
 erDiagram
@@ -160,6 +161,14 @@ erDiagram
     number employment_rate_pct "Eurostat edat_lfse_24"
   }
 ```
+
+## Finding
+
+**Spain is closing the gap with Europe in employment of recent graduates and already matches it in the use of AI by enterprises.**
+
+Between 2022 and 2025, the employment rate of people aged 20 to 34 with higher education (ISCED levels 5 to 8) who graduated 1 to 3 years earlier rose in Spain from 82.5 % to 86.1 %, against 86.7 % and 86.9 % in the EU-27: the gap with Europe fell from 4.2 points to 0.8. Enterprises with 10 or more employees that use artificial intelligence went from 7.67 % in 2021 to 20.27 % in 2025 in Spain, and from 7.65 % to 19.95 % in the EU-27. Both figures rise at the same time, but that does not show that one causes the other. The useful question for universities and employers is which skills the enterprises that already use AI ask of recent graduates.
+
+Source: Eurostat (`edat_lfse_24`; `isoc_eb_ai`, `isoc_eb_ain2`). In Spain the definition changes from 2022. Eurostat did not publish AI use for 2022. The AI figures are read through the output contract of the AI Market data product.
 
 ## Report
 

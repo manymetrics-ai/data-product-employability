@@ -1,4 +1,4 @@
-# data-product
+# data-product-employability
 
 [English version](README.md)
 
@@ -10,7 +10,7 @@ Productos de datos abiertos construidos en Databricks Free Edition, con contrato
 
 | Carpeta | Producto | Pregunta que responde | Estado |
 |---|---|---|---|
-| `10_product/employability` | Empleabilidad de titulados | Cómo les va en el mercado laboral a las personas con estudios superiores en España, por nivel y campo de formación, y cómo está España frente a la UE | En construcción (primera oleada) |
+| `10_product/employability` | Empleabilidad de titulados | Cómo les va en el mercado laboral a las personas con estudios superiores en España, por nivel y campo de formación, y cómo está España frente a la UE | Construido (primera versión, enero de 2027) |
 
 ## Fuentes
 
@@ -21,6 +21,7 @@ Cada cifra se muestra con su periodo de referencia al lado.
 | INE, Encuesta de Población Activa (EPA), tablas trimestrales 67562 y 67576 | Dato actual | API del INE | CC BY 4.0. "Fuente: INE" |
 | INE, EPA variables de submuestra, tablas 65607 y 65618 | Detalle por campo de formación | API del INE | CC BY 4.0. "Fuente: INE" |
 | Eurostat, `edat_lfse_24` | Comparación con la UE | API de Eurostat | Reutilización permitida citando la fuente. "Fuente: Eurostat" |
+| Eurostat, `isoc_eb_ai` e `isoc_eb_ain2` | Contraste: empresas que usan IA, España y UE-27 | Contrato de salida del producto de datos AI Market | Reutilización permitida citando la fuente. "Fuente: Eurostat" |
 | Ministerio de Ciencia, Innovación y Universidades, SIIU, afiliación a la Seguridad Social de los egresados | Complemento, por titulación | Dirección de descarga (PC-Axis) | Reutilización citando "Origen de los datos: Ministerio de Ciencia, Innovación y Universidades" |
 
 SIIU sigue a cada promoción durante cuatro años, así que siempre va con retraso. Se muestra siempre con su promoción (ahora 2019-2020, seguida hasta 2024) y nunca como dato actual.
@@ -104,7 +105,7 @@ erDiagram
   GRUPO_DE_POBLACION ||--o{ EMPLEO_RECIEN_TITULADOS_ANUAL : "sexo, edad y años desde la titulación"
 ```
 
-Modelo lógico: tablas Gold de `data_product_employability`, con claves y columnas principales. Cada tabla de hechos lleva además sus columnas de linaje (frecuencia, población, concepto de empleo, origen del valor, fórmula de derivación, estado de la celda, cita y licencia). La lista completa está en el contrato de salida `10_product/employability/contracts/output_gold.odcs.yaml`, versión 1.0.0, que el producto de seguros lee por su puerto de entrada.
+Modelo lógico: tablas Gold de `data_product_employability`, con claves y columnas principales. Cada tabla de hechos lleva además sus columnas de linaje (frecuencia, población, concepto de empleo, origen del valor, fórmula de derivación, estado de la celda, cita y licencia). La lista completa está en el contrato de salida `10_product/employability/contracts/output_gold.odcs.yaml`, versión 1.1.0, que el producto de seguros lee por su puerto de entrada.
 
 ```mermaid
 erDiagram
@@ -160,6 +161,14 @@ erDiagram
     number employment_rate_pct "Eurostat edat_lfse_24"
   }
 ```
+
+## Hallazgo
+
+**España se acerca a Europa en empleo de titulados recientes y ya la iguala en uso de IA en las empresas.**
+
+Entre 2022 y 2025, el empleo de las personas de 20 a 34 años con estudios superiores (niveles 5 a 8) tituladas hace 1 a 3 años pasó en España del 82,5 % al 86,1 %, frente al 86,7 % y el 86,9 % de la UE-27: la distancia con Europa bajó de 4,2 puntos a 0,8. Las empresas de 10 o más empleados que usan inteligencia artificial pasaron del 7,67 % en 2021 al 20,27 % en 2025 en España, y del 7,65 % al 19,95 % en la UE-27. Las dos cifras suben a la vez, pero eso no demuestra que una cause la otra. La pregunta útil para universidades y empresas es qué competencias piden a los recién titulados las empresas que ya usan IA.
+
+Fuente: Eurostat (`edat_lfse_24`; `isoc_eb_ai`, `isoc_eb_ain2`). En España la definición cambia desde 2022. Eurostat no publicó el uso de IA en 2022. Las cifras de IA se leen a través del contrato de salida del producto de datos AI Market.
 
 ## Informe
 

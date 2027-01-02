@@ -172,7 +172,7 @@ Source: Eurostat (`edat_lfse_24`; `isoc_eb_ai`, `isoc_eb_ain2`). In Spain the de
 
 ## Report
 
-[Graduate employability in Spain, December 2026 (PDF, in Spanish)](10_product/employability/report/employability_report_2026.pdf). Every figure comes from the metric views above.
+[Graduate employability in Spain, December 2026 (PDF, in Spanish)](10_product/employability/report/graduate_employability_report_2026.pdf). Every figure comes from the metric views above.
 
 ## Repository layout
 

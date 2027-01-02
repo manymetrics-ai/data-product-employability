@@ -172,7 +172,7 @@ Fuente: Eurostat (`edat_lfse_24`; `isoc_eb_ai`, `isoc_eb_ain2`). En España la d
 
 ## Informe
 
-[Empleabilidad con estudios superiores en España, diciembre de 2026 (PDF)](10_product/employability/report/employability_report_2026.pdf). Cada cifra sale de las metric views anteriores.
+[Empleabilidad con estudios superiores en España, diciembre de 2026 (PDF)](10_product/employability/report/graduate_employability_report_2026.pdf). Cada cifra sale de las metric views anteriores.
 
 ## Estructura
 
